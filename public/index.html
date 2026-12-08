@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Bekunis – Rahat Çıkış</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===================== BAŞLANGIÇ EKRANI ===================== -->
+  <section id="screen-start" class="screen is-active" data-screen="start">
+    <div class="night-sky night-sky--start" aria-hidden="true">
+      <div class="stars"></div>
+      <div class="moon"></div>
+      <div class="sun"></div>
+    </div>
+
+    <div class="panel start-panel">
+      <img class="brand-logo" src="assets/bekunis-logo.png" alt="Bekunis logosu">
+
+      <h1 class="game-title">Bekunis <span class="dash">–</span> Rahat Çıkış</h1>
+      <p class="slogan">Gece çalışır, günü kurtarır.</p>
+
+      <div class="hero-graphic" aria-hidden="true">
+        <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+          <path id="hero-arc-path" d="M10,90 A90,90 0 0,1 190,90" fill="none" stroke="url(#heroArcGradient)" stroke-width="3" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="heroArcGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#A9D6E5"/>
+              <stop offset="45%" stop-color="#473763"/>
+              <stop offset="70%" stop-color="#F58220"/>
+              <stop offset="100%" stop-color="#FFD166"/>
+            </linearGradient>
+          </defs>
+          <circle cx="30" cy="80" r="10" fill="#F7F7F5"/>
+          <circle cx="170" cy="80" r="12" fill="#FFD166"/>
+        </svg>
+      </div>
+
+      <p class="game-desc">Engelleri aş, gece enerjilerini topla ve gün doğmadan Rahat Çıkış'a ulaş.</p>
+
+      <div id="user-welcome" class="user-welcome" hidden>
+        <p class="welcome-line">Hoş geldiniz, <strong id="welcome-name">Dr.</strong></p>
+        <div class="stat-grid">
+          <div class="stat-box"><span class="stat-value" id="stat-highscore">0</span><span class="stat-label">En yüksek skor</span></div>
+          <div class="stat-box"><span class="stat-value" id="stat-completed">0</span><span class="stat-label">Tamamlanan oyun</span></div>
+          <div class="stat-box"><span class="stat-value" id="stat-energy">0</span><span class="stat-label">Toplam Gece Enerjisi</span></div>
+          <div class="stat-box"><span class="stat-value" id="stat-level">0</span><span class="stat-label">Ulaşılan en yüksek level</span></div>
+        </div>
+        <button id="btn-reset-profile" class="btn btn-text" type="button">Profili Sıfırla</button>
+      </div>
+
+      <div class="start-buttons">
+        <button id="btn-start-night" class="btn btn-primary" type="button">Geceyi Başlat</button>
+        <button id="btn-how-to-play" class="btn btn-secondary" type="button">Nasıl Oynanır?</button>
+      </div>
+    </div>
+
+    <button id="btn-sound-toggle" class="sound-toggle" type="button" aria-pressed="true" aria-label="Sesi kapat">
+      <span class="sound-icon" aria-hidden="true">🔊</span>
+      <span class="sound-text">Ses açık</span>
+    </button>
+  </section>
+
+  <!-- ===================== NASIL OYNANIR EKRANI ===================== -->
+  <section id="screen-howto" class="screen" data-screen="howto">
+    <div class="panel howto-panel">
+      <h2 class="screen-title">Nasıl Oynanır?</h2>
+      <p class="howto-intro">Karakter otomatik olarak ilerler. Senin tek yapman gereken, engellerin üzerinden atlamak için ekrana dokunmak veya Space tuşuna basmaktır. Gece Enerjilerini topla, altı levelı tamamla ve Rahat Çıkış'a ulaş.</p>
+
+      <div class="howto-columns">
+        <div class="howto-card">
+          <h3>Mobil cihazda</h3>
+          <p>Zıplamak için ekrana bir kez dokun.</p>
+        </div>
+        <div class="howto-card">
+          <h3>Bilgisayarda</h3>
+          <p>Zıplamak için Space tuşuna, yukarı yön tuşuna veya mouse tuşuna bas.</p>
+        </div>
+      </div>
+
+      <p class="howto-warning">Karakter yalnızca yerdeyken zıplayabilir. Havada tekrar zıplayamaz.</p>
+
+      <div class="howto-legend">
+        <div class="legend-item"><span class="legend-dot legend-dot--beku" aria-hidden="true"></span>Beku — senin karakterin</div>
+        <div class="legend-item"><span class="legend-dot legend-dot--energy" aria-hidden="true">💩</span>Gece Enerjisi — topla, puan kazan</div>
+        <div class="legend-item"><span class="legend-dot legend-dot--obstacle" aria-hidden="true"></span>Engel — üzerinden atla</div>
+      </div>
+
+      <div class="howto-buttons">
+        <button id="btn-howto-back" class="btn btn-secondary" type="button">Geri Dön</button>
+        <button id="btn-howto-start" class="btn btn-primary" type="button">Oyuna Başla</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HEKİM KAYIT EKRANI ===================== -->
+  <section id="screen-register" class="screen" data-screen="register">
+    <div class="panel register-panel">
+      <h2 class="screen-title">Başlamadan Önce</h2>
+      <p class="register-intro">Bu bilgiler, oyun deneyiminizi kişiselleştirmek için kullanılır.</p>
+
+      <form id="form-register" novalidate>
+        <div class="field">
+          <label for="reg-firstname">Ad</label>
+          <input type="text" id="reg-firstname" name="firstName" autocomplete="given-name" required>
+        </div>
+        <div class="field">
+          <label for="reg-lastname">Soyad</label>
+          <input type="text" id="reg-lastname" name="lastName" autocomplete="family-name" required>
+        </div>
+        <div class="field">
+          <label for="reg-specialty">Branş</label>
+          <select id="reg-specialty" name="specialty" required>
+            <option value="" disabled selected>Seçiniz</option>
+            <option value="Aile Hekimliği">Aile Hekimliği</option>
+            <option value="İç Hastalıkları">İç Hastalıkları</option>
+            <option value="Gastroenteroloji">Gastroenteroloji</option>
+            <option value="Kardiyoloji">Kardiyoloji</option>
+            <option value="Genel Cerrahi">Genel Cerrahi</option>
+            <option value="Acil Tıp">Acil Tıp</option>
+            <option value="Diğer">Diğer</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="reg-institution">Kurum</label>
+          <input type="text" id="reg-institution" name="institution" required>
+        </div>
+        <div class="field">
+          <label for="reg-city">İl</label>
+          <input type="text" id="reg-city" name="city" required>
+        </div>
+
+        <p id="register-warning" class="form-warning" role="alert" hidden>Lütfen oyuna başlamadan önce tüm alanları doldurun.</p>
+
+        <button type="submit" class="btn btn-primary btn-full">Geceyi Başlat</button>
+      </form>
+
+      <p class="privacy-note">Bu prototipte girdiğiniz bilgiler yalnızca kullandığınız cihazda saklanır ve herhangi bir sunucuya gönderilmez.</p>
+    </div>
+  </section>
+
+  <!-- ===================== OYUN EKRANI ===================== -->
+  <section id="screen-game" class="screen" data-screen="game">
+    <div id="game-hud">
+      <div id="progress-indicator" aria-hidden="true">
+        <span class="progress-icon progress-icon--moon">🌙</span>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+          <div id="progress-dot" class="progress-dot"></div>
+        </div>
+        <span class="progress-icon progress-icon--sun">☀️</span>
+      </div>
+      <div id="level-label" class="level-label">Gece Başlıyor</div>
+
+      <div id="score-panel" class="score-panel">
+        <div class="score-item"><span class="score-label">Skor</span><span id="hud-score" class="score-value">0</span></div>
+        <div class="score-item"><span class="score-label">Gece Enerjisi</span><span id="hud-energy" class="score-value">0</span></div>
+      </div>
+
+      <button id="btn-sound-toggle-game" class="sound-toggle sound-toggle--game" type="button" aria-pressed="true" aria-label="Sesi kapat">
+        <span class="sound-icon" aria-hidden="true">🔊</span>
+      </button>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="game-canvas"></canvas>
+      <div id="level-banner" class="level-banner" hidden>
+        <span id="level-banner-title"></span>
+        <span id="level-banner-sub"></span>
+      </div>
+      <div id="landscape-hint" class="landscape-hint" hidden>Daha geniş bir oyun deneyimi için telefonunu yatay çevirebilirsin.</div>
+    </div>
+  </section>
+
+  <!-- ===================== BAŞARISIZLIK EKRANI ===================== -->
+  <section id="screen-fail" class="screen" data-screen="fail">
+    <div class="panel result-panel">
+      <h2 class="screen-title">Ritim biraz erken bozuldu.</h2>
+      <p class="result-sub">Tekrar dene, geceyi tamamla ve Rahat Çıkış'a ulaş.</p>
+
+      <div class="result-stats">
+        <div class="stat-box"><span class="stat-value" id="fail-level">-</span><span class="stat-label">Ulaşılan level</span></div>
+        <div class="stat-box"><span class="stat-value" id="fail-score">0</span><span class="stat-label">Toplam skor</span></div>
+        <div class="stat-box"><span class="stat-value" id="fail-energy">0</span><span class="stat-label">Gece Enerjisi</span></div>
+        <div class="stat-box"><span class="stat-value" id="fail-highscore">0</span><span class="stat-label">En yüksek skor</span></div>
+      </div>
+
+      <div class="result-buttons">
+        <button id="btn-retry" class="btn btn-primary" type="button">Tekrar Dene</button>
+        <button id="btn-fail-menu" class="btn btn-secondary" type="button">Ana Menüye Dön</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BAŞARI EKRANI ===================== -->
+  <section id="screen-success" class="screen" data-screen="success">
+    <div class="night-sky night-sky--success" aria-hidden="true">
+      <div class="sun sun--risen"></div>
+    </div>
+    <div class="panel result-panel">
+      <h2 class="screen-title">Gece çalıştı, günü kurtardı. Tıpkı Bekunis gibi!</h2>
+      <p class="result-sub">Rahat Çıkış'a ulaştın.</p>
+      <p class="result-sub2">Şimdi gün senin.</p>
+
+      <div class="result-stats">
+        <div class="stat-box"><span class="stat-value" id="success-score">0</span><span class="stat-label">Toplam skor</span></div>
+        <div class="stat-box"><span class="stat-value" id="success-energy">0</span><span class="stat-label">Gece Enerjisi</span></div>
+        <div class="stat-box"><span class="stat-value" id="success-time">0</span><span class="stat-label">Tamamlama süresi</span></div>
+        <div class="stat-box"><span class="stat-value" id="success-highscore">0</span><span class="stat-label">En yüksek skor</span></div>
+        <div class="stat-box"><span class="stat-value" id="success-levels">6/6</span><span class="stat-label">Tamamlanan level</span></div>
+      </div>
+
+      <div class="info-card">
+        <h3>Gece ve Gündüz Ritmi</h3>
+        <p>Günlük rutin, hareket düzeyi, beslenme, seyahat alışkanlıkları ve kullanılan bazı ilaçlar bağırsak düzenini etkileyebilir.</p>
+        <p class="info-card-note">Bu metin prototip amaçlıdır. Nihai bilimsel ve ürün iletişimleri medikal ve uyum ekiplerinin onayından sonra kullanılacaktır.</p>
+      </div>
+
+      <div class="result-buttons">
+        <p id="race-result" role="status"></p><button id="btn-replay" class="btn btn-primary" type="button">Yeniden Oyna</button>
+        <button id="btn-success-menu" class="btn btn-secondary" type="button">Ana Menüye Dön</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROFİL SIFIRLAMA ONAY PENCERESİ ===================== -->
+  <div id="modal-reset-confirm" class="modal" hidden>
+    <div class="modal-box" role="alertdialog" aria-modal="true" aria-labelledby="modal-reset-text">
+      <p id="modal-reset-text">Kaydedilmiş kullanıcı bilgileri ve skorlar silinecek. Devam etmek istiyor musunuz?</p>
+      <div class="modal-buttons">
+        <button id="btn-confirm-reset" class="btn btn-primary" type="button">Evet, sıfırla</button>
+        <button id="btn-cancel-reset" class="btn btn-secondary" type="button">Vazgeç</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="race.js" defer></script>
+<script src="game.js" defer></script>
+</body>
+</html>

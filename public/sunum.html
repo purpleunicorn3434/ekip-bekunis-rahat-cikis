@@ -1,0 +1,23 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rahat Çıkış · Canlı sıralama</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#101b39;color:white;font:1.2rem system-ui}main{max-width:1150px;margin:auto;padding:5vw}header{display:flex;align-items:center;justify-content:space-between}header img{width:125px;background:white;padding:8px;border-radius:8px}h1{font-size:clamp(2rem,5vw,4rem);margin:.4em 0}article{display:grid;grid-template-columns:1fr 1.2fr;gap:6vw}#qr svg{width:min(100%,400px);height:auto}a{color:#ffd780;overflow-wrap:anywhere}li{padding:.35em}li:first-child{color:#ffd780;font-size:1.5em;font-weight:700}@media(max-width:650px){article{display:block}}</style>
+<main><header><img src="assets/bekunis-logo.png" alt="Bekunis"><span id="round"></span></header><h1>Rahat Çıkış</h1><article><section><h2>Oyuna katıl</h2><div id="qr"></div><a id="link">Oyuncu bağlantısı</a></section><section><h2>İlk bitirenler</h2><p id="status" role="status">Sıralama yükleniyor…</p><ol id="list"></ol></section></article></main>
+<script src="qrcode.js"></script><script>
+const round=new URLSearchParams(location.search).get('tur')||'final';
+const url=new URL('./',location.href);url.searchParams.set('tur',round);
+document.getElementById('round').textContent='Tur · '+round;
+document.getElementById('link').href=url.href;
+const code=qrcode(0,'M');code.addData(url.href);code.make();
+document.getElementById('qr').innerHTML=code.createSvgTag({cellSize:8,margin:32,scalable:true});
+async function refresh(){
+ const status=document.getElementById('status');
+ try{
+  const response=await fetch('/.netlify/functions/results?'+url.searchParams,{cache:'no-store'});
+  if(!response.ok)throw Error();
+  const names=await response.json();
+  document.getElementById('list').replaceChildren(...names.map(name=>{const li=document.createElement('li');li.textContent=name;return li}));
+  status.textContent=names.length?names.length+' kişi bitirdi.':'Henüz bitiren yok.';
+ }catch{status.textContent='Bağlantı bekleniyor. Sıralama yeniden kontrol edilecek.'}
+ setTimeout(refresh,3000)
+}
+refresh();
+</script></html>

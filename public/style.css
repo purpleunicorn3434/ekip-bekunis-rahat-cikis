@@ -1,0 +1,682 @@
+/* ==========================================================================
+   BEKUNIS – RAHAT ÇIKIŞ
+   style.css
+   Oyunun renkleri, yazı tipleri, buton görünümleri ve ekran düzeni burada
+   tanımlanır. Değer değiştirmek için Türkçe yorum satırlarını takip edin.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------
+   1) RENK VE TASARIM DEĞİŞKENLERİ
+   Bir rengi değiştirmek istersen, sadece buradaki kod (#ile başlayan
+   değer) değiştirilir; kodun geri kalanına dokunmana gerek kalmaz.
+   -------------------------------------------------------------------- */
+:root {
+  /* Gece renkleri */
+  --night-navy-deep: #101A33;
+  --night-blue: #1B2A4A;
+  --night-purple: #473763;
+  --accent-orange: #F58220;
+  --white: #FFFFFF;
+
+  /* Gün doğumu / gündüz renkleri */
+  --sunrise-orange: #F58220;
+  --sunrise-light-orange: #F8A44C;
+  --sunrise-yellow: #FFD166;
+  --sunrise-lightblue: #A9D6E5;
+  --sunrise-offwhite: #F7F7F5;
+
+  /* Yazı tipleri: sistemde zaten yüklü olan fontları kullanır,
+     böylece internet bağlantısı olmadan da doğru görünür. */
+  --font-display: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-full: 999px;
+
+  --shadow-soft: 0 18px 40px rgba(6, 10, 24, 0.35);
+  --shadow-btn: 0 10px 24px rgba(245, 130, 32, 0.35);
+
+  --transition-standard: 220ms ease;
+}
+
+/* --------------------------------------------------------------------
+   2) TEMEL SIFIRLAMA
+   -------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--night-navy-deep);
+  color: var(--white);
+  min-height: 100vh; /* eski tarayıcılar için yedek değer */
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input, select {
+  font-family: inherit;
+  font-size: 16px; /* iOS'ta otomatik yakınlaştırmayı engeller */
+}
+
+h1, h2, h3 { margin: 0; font-family: var(--font-display); }
+p { margin: 0; }
+
+/* Klavyeyle gezinirken odak (focus) her zaman görünür olmalı */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--sunrise-yellow);
+  outline-offset: 2px;
+}
+
+/* Kullanıcı "hareketi azalt" ayarını açtıysa animasyonları sadeleştir */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* --------------------------------------------------------------------
+   3) UYGULAMA ÇERÇEVESİ VE EKRAN YÖNETİMİ
+   Her "screen" bir tam ekran bölümdür. Yalnızca ".is-active" sınıfına
+   sahip olan görünür; diğerleri "display:none" ile gizlenir.
+   -------------------------------------------------------------------- */
+#app {
+  position: relative;
+  width: 100%;
+  min-height: 100vh; /* eski tarayıcılar için yedek değer */
+  min-height: 100dvh;
+}
+
+.screen {
+  display: none;
+  position: relative;
+  width: 100%;
+  min-height: 100vh; /* eski tarayıcılar için yedek değer */
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+}
+
+.screen.is-active {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Gece temalı ekranlar için zemin degradesi */
+#screen-start, #screen-howto, #screen-register, #screen-fail {
+  background: radial-gradient(120% 90% at 50% -10%, var(--night-purple) 0%, var(--night-navy-deep) 55%, #070B18 100%);
+}
+
+#screen-game { background: #000; padding: 0; }
+
+#screen-success {
+  background: linear-gradient(180deg, var(--sunrise-lightblue) 0%, var(--sunrise-offwhite) 55%, #FFF3E2 100%);
+  color: var(--night-navy-deep);
+}
+
+/* --------------------------------------------------------------------
+   4) DEKORATİF GECE GÖKYÜZÜ (BAŞLANGIÇ / BAŞARI EKRANI)
+   Sadece CSS ile çizilen yıldız, ay ve güneş; harici görsel dosyası
+   gerekmez.
+   -------------------------------------------------------------------- */
+.night-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.night-sky--start .stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 20% 20%, rgba(255,255,255,.9) 50%, transparent 50%),
+    radial-gradient(2px 2px at 65% 12%, rgba(255,255,255,.7) 50%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 80% 30%, rgba(255,255,255,.8) 50%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 40% 8%, rgba(255,255,255,.6) 50%, transparent 50%),
+    radial-gradient(2px 2px at 10% 45%, rgba(255,255,255,.5) 50%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 90% 55%, rgba(255,255,255,.6) 50%, transparent 50%);
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+
+.night-sky--start .moon {
+  position: absolute;
+  top: 6%;
+  left: 7%;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--sunrise-offwhite);
+  box-shadow: -7px 0 0 0 var(--night-navy-deep) inset, 0 0 22px rgba(247,247,245,.35);
+}
+
+@media (min-width: 640px) {
+  /* Geniş ekranlarda ses butonuyla veya logoyla çakışma riski olmadığı için
+     ay, sağ üst köşedeki klasik konumuna döner. */
+  .night-sky--start .moon { top: 6%; left: auto; right: 10%; width: 46px; height: 46px; }
+}
+
+.night-sky--start .sun {
+  position: absolute;
+  bottom: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--sunrise-yellow) 0%, var(--sunrise-orange) 70%, transparent 72%);
+  opacity: .18;
+}
+
+.night-sky--success .sun--risen {
+  position: absolute;
+  top: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFE9B8 0%, var(--sunrise-yellow) 55%, transparent 72%);
+  opacity: .8;
+}
+
+/* --------------------------------------------------------------------
+   5) ORTAK PANEL / KART GÖRÜNÜMÜ
+   -------------------------------------------------------------------- */
+.panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.screen-title {
+  font-size: clamp(22px, 5vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* --------------------------------------------------------------------
+   6) BAŞLANGIÇ EKRANI
+   -------------------------------------------------------------------- */
+.brand-logo {
+  width: min(200px, 50vw);
+  height: auto;
+  margin-top: 4px;
+  /* Beyaz zeminli logo koyu bir arka plan üstünde otursun diye hafif bir
+     parlama (glow) ekleniyor; logonun kendi renklerine dokunulmuyor. */
+  filter: drop-shadow(0 2px 18px rgba(0,0,0,.35));
+}
+
+.game-title {
+  font-size: clamp(26px, 7vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+.game-title .dash { color: var(--accent-orange); }
+
+.slogan {
+  font-size: clamp(15px, 4vw, 18px);
+  font-weight: 600;
+  color: var(--sunrise-yellow);
+  letter-spacing: 0.01em;
+}
+
+.hero-graphic { width: min(260px, 70vw); margin: 6px 0; }
+.hero-graphic svg { width: 100%; height: auto; display: block; }
+
+.game-desc {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: rgba(255,255,255,.82);
+  max-width: 360px;
+}
+
+.start-buttons {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* --------------------------------------------------------------------
+   7) BUTONLAR
+   -------------------------------------------------------------------- */
+.btn {
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 15px 26px;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: transform var(--transition-standard), box-shadow var(--transition-standard), opacity var(--transition-standard);
+  min-height: 48px;
+  touch-action: manipulation;
+}
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: linear-gradient(120deg, var(--accent-orange), var(--sunrise-yellow));
+  color: #26150A;
+  box-shadow: var(--shadow-btn);
+}
+.btn-primary:hover { box-shadow: 0 14px 30px rgba(245,130,32,.45); }
+
+.btn-secondary {
+  background: rgba(255,255,255,.08);
+  color: var(--white);
+  border: 1.5px solid rgba(255,255,255,.28);
+}
+.btn-secondary:hover { background: rgba(255,255,255,.14); }
+
+.btn-text {
+  background: transparent;
+  color: rgba(255,255,255,.65);
+  text-decoration: underline;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: auto;
+}
+
+.btn-full { width: 100%; }
+
+.sound-toggle {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.25);
+  color: var(--white);
+  border-radius: var(--radius-full);
+  padding: 8px 14px;
+  font-size: 13px;
+  min-height: 40px;
+}
+.sound-toggle[aria-pressed="false"] { opacity: .55; }
+.sound-toggle--game {
+  position: static;
+  padding: 8px 10px;
+}
+
+/* --------------------------------------------------------------------
+   8) KULLANICI HOŞGELDİN / İSTATİSTİK KARTLARI
+   -------------------------------------------------------------------- */
+.user-welcome {
+  width: 100%;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.welcome-line { font-size: 14.5px; color: rgba(255,255,255,.9); }
+.welcome-line strong { color: var(--sunrise-yellow); }
+
+.stat-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.stat-box {
+  background: rgba(255,255,255,.06);
+  border-radius: var(--radius-md);
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#screen-success .stat-box,
+#screen-fail .stat-box { background: rgba(16,26,51,.06); }
+#screen-fail .stat-box { background: rgba(255,255,255,.06); }
+
+.stat-value { font-size: 19px; font-weight: 800; font-family: var(--font-display); color: var(--accent-orange); }
+.stat-label { font-size: 11px; color: rgba(255,255,255,.6); }
+#screen-success .stat-label { color: rgba(16,26,51,.62); }
+
+/* --------------------------------------------------------------------
+   9) NASIL OYNANIR EKRANI
+   -------------------------------------------------------------------- */
+.howto-intro { font-size: 14.5px; line-height: 1.6; color: rgba(255,255,255,.85); }
+
+.howto-columns {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+.howto-card {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: var(--radius-md);
+  padding: 14px 10px;
+}
+.howto-card h3 { font-size: 13.5px; color: var(--sunrise-yellow); margin-bottom: 6px; }
+.howto-card p { font-size: 12.5px; line-height: 1.5; color: rgba(255,255,255,.82); }
+
+.howto-warning {
+  font-size: 13px;
+  color: var(--sunrise-light-orange);
+  background: rgba(245,130,32,.12);
+  border: 1px solid rgba(245,130,32,.3);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+}
+
+.howto-legend { width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.legend-item { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: rgba(255,255,255,.8); }
+.legend-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+.legend-dot--energy {
+  width: 18px; height: 18px; border-radius: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; line-height: 1;
+}
+.legend-dot--obstacle { background: var(--night-purple); border: 2px solid var(--accent-orange); }
+.legend-dot--beku { background: linear-gradient(135deg, #C6DC70, #169A6E); box-shadow: 0 0 8px rgba(22,154,110,.6); }
+
+.howto-buttons { width: 100%; display: flex; gap: 10px; margin-top: 6px; }
+.howto-buttons .btn { flex: 1; }
+
+/* --------------------------------------------------------------------
+   10) KAYIT FORMU
+   -------------------------------------------------------------------- */
+.register-intro { font-size: 13.5px; color: rgba(255,255,255,.75); margin-bottom: 4px; }
+
+#form-register {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.75); }
+
+.field input, .field select {
+  background: rgba(255,255,255,.07);
+  border: 1.5px solid rgba(255,255,255,.22);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: var(--white);
+  outline: none;
+  transition: border-color var(--transition-standard);
+}
+.field input:focus, .field select:focus { border-color: var(--sunrise-yellow); }
+.field input::placeholder { color: rgba(255,255,255,.4); }
+
+.field select option { color: #111; }
+
+.form-warning {
+  background: rgba(245,130,32,.15);
+  border: 1px solid rgba(245,130,32,.4);
+  color: var(--sunrise-light-orange);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.privacy-note {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(255,255,255,.55);
+  margin-top: 4px;
+}
+
+/* --------------------------------------------------------------------
+   11) OYUN EKRANI / HUD
+   -------------------------------------------------------------------- */
+#screen-game.is-active { display: block; }
+
+#game-hud {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) 12px 8px;
+  background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 100%);
+  pointer-events: none;
+}
+#game-hud > * { pointer-events: auto; }
+
+#progress-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.progress-icon { font-size: 15px; flex-shrink: 0; }
+.progress-track {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: rgba(255,255,255,.18);
+  overflow: visible;
+}
+.progress-fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 0%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--night-purple), var(--accent-orange), var(--sunrise-yellow));
+}
+.progress-dot {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 12px; height: 12px;
+  background: var(--white);
+  border: 2px solid var(--accent-orange);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px rgba(255,255,255,.7);
+}
+
+.level-label {
+  position: absolute;
+  left: 50%;
+  top: calc(max(10px, env(safe-area-inset-top)) + 26px);
+  transform: translateX(-50%);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: rgba(255,255,255,.75);
+  white-space: nowrap;
+}
+
+.score-panel { display: flex; gap: 10px; flex-shrink: 0; }
+.score-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(0,0,0,.35);
+  border-radius: 10px;
+  padding: 4px 10px;
+  min-width: 54px;
+}
+.score-label { font-size: 9px; color: rgba(255,255,255,.6); letter-spacing: .03em; }
+.score-value { font-size: 15px; font-weight: 800; font-family: var(--font-display); color: var(--sunrise-yellow); }
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 100vh; /* eski tarayıcılar için yedek değer */
+  height: 100dvh;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.level-banner {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: rgba(10,14,28,.6);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: var(--radius-lg);
+  padding: 18px 26px;
+  text-align: center;
+  animation: banner-pop 350ms ease;
+  pointer-events: none;
+}
+@keyframes banner-pop {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+#level-banner-title { font-size: 20px; font-weight: 800; font-family: var(--font-display); color: var(--white); }
+#level-banner-sub { font-size: 13px; color: var(--sunrise-yellow); }
+
+.landscape-hint {
+  position: absolute;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  background: rgba(0,0,0,.55);
+  color: var(--white);
+  font-size: 11.5px;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  max-width: 88%;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------
+   12) SONUÇ EKRANLARI (BAŞARI / BAŞARISIZLIK)
+   -------------------------------------------------------------------- */
+.result-sub { font-size: 14.5px; color: rgba(255,255,255,.85); }
+#screen-success .result-sub, #screen-success .result-sub2 { color: rgba(16,26,51,.75); }
+.result-sub2 { font-size: 13px; font-weight: 600; color: var(--sunrise-yellow); }
+
+.result-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.info-card {
+  width: 100%;
+  background: rgba(16,26,51,.06);
+  border: 1px solid rgba(16,26,51,.14);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.info-card h3 { font-size: 14px; color: var(--night-navy-deep); }
+.info-card p { font-size: 12.5px; line-height: 1.55; color: rgba(16,26,51,.8); }
+.info-card-note { font-size: 10.5px !important; color: rgba(16,26,51,.5) !important; font-style: italic; }
+
+.result-buttons { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+
+/* --------------------------------------------------------------------
+   13) ONAY PENCERESİ (MODAL)
+   -------------------------------------------------------------------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6,10,24,.72);
+  padding: 20px;
+}
+.modal[hidden] { display: none; }
+.modal-box {
+  background: var(--night-blue);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  max-width: 360px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: var(--shadow-soft);
+}
+.modal-box p { font-size: 14px; line-height: 1.5; color: var(--white); }
+.modal-buttons { display: flex; gap: 10px; }
+.modal-buttons .btn { flex: 1; }
+
+/* --------------------------------------------------------------------
+   14) TABLET / MASAÜSTÜ GENİŞLİKLERİ
+   -------------------------------------------------------------------- */
+@media (min-width: 640px) {
+  .panel { max-width: 480px; }
+  .stat-grid, .result-stats { grid-template-columns: repeat(4, 1fr); }
+  .start-buttons, .howto-buttons, .result-buttons { flex-direction: row; }
+  .start-buttons .btn, .result-buttons .btn { flex: 1; }
+}
+
+@media (min-width: 900px) {
+  .canvas-wrap { max-width: 900px; margin: 0 auto; }
+}
+
+/* Kısa yükseklikli ekranlarda (mobil yatay mod gibi) dikey boşlukları azalt */
+@media (max-height: 560px) {
+  .screen { padding-top: 14px; padding-bottom: 14px; }
+  .panel { gap: 8px; }
+  .hero-graphic { width: 160px; margin: 2px 0; }
+}
